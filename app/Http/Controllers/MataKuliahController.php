@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Dosen;
+use App\Models\JadwalPerkuliahan;
+
 use App\Models\MataKuliah;
 use App\Models\Prodi;
 use Illuminate\Http\Request;
@@ -57,6 +60,26 @@ class MataKuliahController extends Controller
         $validated['kode_mk'] = strtoupper(trim($validated['kode_mk']));
 
         MataKuliah::create($validated);
+        $mkCode = $request->input('kode_mk')
+            ?? (isset($mataKuliah) ? $mataKuliah->kode_mk : (isset($matakuliah) ? $matakuliah->kode_mk : ($kode_mk ?? ($id ?? null))));
+        if ($mkCode) {
+            if ($request->filled('nidn')) {
+                JadwalPerkuliahan::updateOrCreate(
+                    ['kode_mk' => $mkCode],
+                    [
+                        'nidn'        => $request->nidn,
+                        'hari'        => $request->input('hari') ?: 'Senin',
+                        'jam_mulai'   => $request->input('jam_mulai') ?: '08:00:00',
+                        'jam_selesai' => $request->input('jam_selesai') ?: '10:00:00',
+                        'ruangan'     => $request->input('ruangan') ?: 'Belum diatur',
+                        'status'      => 'Aktif',
+                    ]
+                );
+            } elseif ($request->has('nidn')) {
+                JadwalPerkuliahan::where('kode_mk', $mkCode)->delete();
+            }
+        }
+
 
         return redirect()->route('mata-kuliah.index')->with('success', 'Mata kuliah berhasil ditambahkan.');
     }
@@ -81,6 +104,26 @@ class MataKuliahController extends Controller
         ]);
 
         $mataKuliah->update($validated);
+        $mkCode = $request->input('kode_mk')
+            ?? (isset($mataKuliah) ? $mataKuliah->kode_mk : (isset($matakuliah) ? $matakuliah->kode_mk : ($kode_mk ?? ($id ?? null))));
+        if ($mkCode) {
+            if ($request->filled('nidn')) {
+                JadwalPerkuliahan::updateOrCreate(
+                    ['kode_mk' => $mkCode],
+                    [
+                        'nidn'        => $request->nidn,
+                        'hari'        => $request->input('hari') ?: 'Senin',
+                        'jam_mulai'   => $request->input('jam_mulai') ?: '08:00:00',
+                        'jam_selesai' => $request->input('jam_selesai') ?: '10:00:00',
+                        'ruangan'     => $request->input('ruangan') ?: 'Belum diatur',
+                        'status'      => 'Aktif',
+                    ]
+                );
+            } elseif ($request->has('nidn')) {
+                JadwalPerkuliahan::where('kode_mk', $mkCode)->delete();
+            }
+        }
+
 
         return redirect()->route('mata-kuliah.index')->with('success', 'Mata kuliah berhasil diperbarui.');
     }

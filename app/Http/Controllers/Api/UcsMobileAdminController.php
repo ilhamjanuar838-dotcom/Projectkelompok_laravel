@@ -1067,6 +1067,33 @@ class UcsMobileAdminController extends Controller
 
             return response()->json(['status' => true, 'message' => "Mata kuliah {$namaMk} berhasil ditambahkan!"]);
         } catch (\Throwable $e) {
+        $mkCode = $request->input('kode_mk')
+            ?? request()->route('kode_mk')
+            ?? request()->route('mata_kuliah')
+            ?? request()->route('matakuliah')
+            ?? request()->route('id');
+        if (is_object($mkCode) && isset($mkCode->kode_mk)) {
+            $mkCode = $mkCode->kode_mk;
+        }
+        $nidnVal = $request->input('nidn') ?? $request->input('dosen_nidn') ?? $request->input('id_dosen');
+        if ($mkCode) {
+            if (!empty($nidnVal)) {
+                \App\Models\JadwalPerkuliahan::updateOrCreate(
+                    ['kode_mk' => $mkCode],
+                    [
+                        'nidn'        => $nidnVal,
+                        'hari'        => $request->input('hari') ?: 'Senin',
+                        'jam_mulai'   => $request->input('jam_mulai') ?: '08:00:00',
+                        'jam_selesai' => $request->input('jam_selesai') ?: '10:00:00',
+                        'ruangan'     => $request->input('ruangan') ?: 'Belum diatur',
+                        'status'      => 'Aktif',
+                    ]
+                );
+            } elseif ($request->exists('nidn') || $request->exists('dosen_nidn')) {
+                \App\Models\JadwalPerkuliahan::where('kode_mk', $mkCode)->delete();
+            }
+        }
+
             return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
         }
     }
@@ -1133,6 +1160,33 @@ class UcsMobileAdminController extends Controller
 
             return response()->json(['status' => true, 'message' => 'Mata kuliah berhasil diperbarui!']);
         } catch (\Throwable $e) {
+        $mkCode = $request->input('kode_mk')
+            ?? request()->route('kode_mk')
+            ?? request()->route('mata_kuliah')
+            ?? request()->route('matakuliah')
+            ?? request()->route('id');
+        if (is_object($mkCode) && isset($mkCode->kode_mk)) {
+            $mkCode = $mkCode->kode_mk;
+        }
+        $nidnVal = $request->input('nidn') ?? $request->input('dosen_nidn') ?? $request->input('id_dosen');
+        if ($mkCode) {
+            if (!empty($nidnVal)) {
+                \App\Models\JadwalPerkuliahan::updateOrCreate(
+                    ['kode_mk' => $mkCode],
+                    [
+                        'nidn'        => $nidnVal,
+                        'hari'        => $request->input('hari') ?: 'Senin',
+                        'jam_mulai'   => $request->input('jam_mulai') ?: '08:00:00',
+                        'jam_selesai' => $request->input('jam_selesai') ?: '10:00:00',
+                        'ruangan'     => $request->input('ruangan') ?: 'Belum diatur',
+                        'status'      => 'Aktif',
+                    ]
+                );
+            } elseif ($request->exists('nidn') || $request->exists('dosen_nidn')) {
+                \App\Models\JadwalPerkuliahan::where('kode_mk', $mkCode)->delete();
+            }
+        }
+
             return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
         }
     }
@@ -1417,6 +1471,33 @@ class UcsMobileAdminController extends Controller
 
             return response()->json(['status' => true, 'message' => 'Jadwal perkuliahan berhasil diperbarui!']);
         } catch (\Throwable $e) {
+        $mkCode = $request->input('kode_mk')
+            ?? request()->route('kode_mk')
+            ?? request()->route('mata_kuliah')
+            ?? request()->route('matakuliah')
+            ?? request()->route('id');
+        if (is_object($mkCode) && isset($mkCode->kode_mk)) {
+            $mkCode = $mkCode->kode_mk;
+        }
+        $nidnVal = $request->input('nidn') ?? $request->input('dosen_nidn') ?? $request->input('id_dosen');
+        if ($mkCode) {
+            if (!empty($nidnVal)) {
+                \App\Models\JadwalPerkuliahan::updateOrCreate(
+                    ['kode_mk' => $mkCode],
+                    [
+                        'nidn'        => $nidnVal,
+                        'hari'        => $request->input('hari') ?: 'Senin',
+                        'jam_mulai'   => $request->input('jam_mulai') ?: '08:00:00',
+                        'jam_selesai' => $request->input('jam_selesai') ?: '10:00:00',
+                        'ruangan'     => $request->input('ruangan') ?: 'Belum diatur',
+                        'status'      => 'Aktif',
+                    ]
+                );
+            } elseif ($request->exists('nidn') || $request->exists('dosen_nidn')) {
+                \App\Models\JadwalPerkuliahan::where('kode_mk', $mkCode)->delete();
+            }
+        }
+
             return response()->json(['status' => false, 'message' => $e->getMessage()], 500);
         }
     }
